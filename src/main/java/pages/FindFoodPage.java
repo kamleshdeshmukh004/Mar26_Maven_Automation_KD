@@ -1,5 +1,7 @@
 package pages;
 
+import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebElement;
@@ -25,14 +27,17 @@ public class FindFoodPage extends CommonPage {
         waitForElementTOBeMoreThan(By.xpath(RESTRAUNT_GRID), 1);
     }
 
+    @Step("Get all the locations from location dropdown")
     public Set<String> getLocationsFromLocationDropdown() {
         List<String> filterOptions = getTextOfAllDropdownOptions(By.xpath(LOCALITYFILTER_XPATH));
         filterOptions.remove("All localities");
         System.out.println("Total location from dropdown " + filterOptions.size());
         System.out.println(filterOptions);
+        Allure.step("Total location from dropdown " + filterOptions.size() + " and locations are " + filterOptions);
         return new HashSet<>(filterOptions);
     }
 
+    @Step("Get all the unique locations from restaurant grid")
     public Set<String> getUniueSetOfRestaurantsLocation() {
         List<WebElement> listOfRestLoc = getAllElements(By.xpath(RESTRAUNT_LOCATION));
         Set<String> setOfLoation = new TreeSet<>();
@@ -40,15 +45,18 @@ public class FindFoodPage extends CommonPage {
             String locationText = e.getText().split(" · ")[0];
             setOfLoation.add(locationText);
         }
-        System.out.println(setOfLoation);
+        Allure.step("Total unique locations from restaurant grid " + setOfLoation.size() + " and locations are " + setOfLoation);
         return setOfLoation;
     }
 
+    @Step("Get count of listed restaurants")
     public int getCountOfListedRestaurants() {
         //return driver.findElements(By.xpath(RESTRAUNT_GRID)).size();
         return getSizeOfElements(By.xpath(RESTRAUNT_GRID));
     }
 
+
+    @Step("Select location from dropdown {0}")
     public void setLocationInDropdown(String locationText) {
 //        WebElement locationDD = driver.findElement(By.xpath(LOCALITYFILTER_XPATH));
 //        Select locationSelect = new Select(locationDD);
@@ -56,6 +64,7 @@ public class FindFoodPage extends CommonPage {
         selectDropdownValueByVisibleText(By.xpath(LOCALITYFILTER_XPATH), locationText);
     }
 
+    @Step("Verify No restaurants label is displayed")
     public boolean isNoRestaurantsLabelIsDisplayed() {
 //        boolean flag = driver.findElement(By.xpath(NO_RESTRAUNT_AVAILABLE_LABLE)).isDisplayed();
 //        return flag;
@@ -63,11 +72,14 @@ public class FindFoodPage extends CommonPage {
         return isElementDisplayed(By.xpath(NO_RESTRAUNT_AVAILABLE_LABLE), false);
     }
 
+
+    @Step("Click on Dismiss button of Docs banner")
     public void clickOnDismiss() {
         // driver.findElement(By.xpath(DOC_BANNER_DISMISS_BUTTON)).click();
         clickOnElement(By.xpath(DOC_BANNER_DISMISS_BUTTON));
     }
 
+    @Step("Verify Docs notification is displayed")
     public boolean isDocNotificationDisplayed() {
 //        try {
 //            return driver.findElement(By.xpath(DOC_NOTIFICATION)).isDisplayed();
@@ -78,6 +90,7 @@ public class FindFoodPage extends CommonPage {
     }
 
 
+    @Step("Get first restaurant name having dishes")
     public String getFirstRestaurantNameHavingDishes() {
         // wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(FIRST_RESTRAUNT_WITH_DISH)));
         waitForElementVisibility(By.xpath(FIRST_RESTRAUNT_WITH_DISH));
@@ -94,9 +107,11 @@ public class FindFoodPage extends CommonPage {
         for (int index = 0; index < arr.length - 1; index++) {
             restaurantName += arr[index] + " ";
         }
+        Allure.step("First restaurant name having dishes is " + restaurantName);
         return restaurantName.trim();
     }
 
+    @Step("Click on View & Order button of the restaurant {0}")
     public void clickViewAndOrderBtn(String restaurantName) {
 
 //        WebElement ViewAndOrderBtn = wait.until(ExpectedConditions.elementToBeClickable(By.xpath(VIEW_AND_ORDER_BUTTON)));

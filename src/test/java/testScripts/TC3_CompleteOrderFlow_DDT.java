@@ -1,6 +1,9 @@
 package testScripts;
 
 import constant.FilePaths;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Story;
 import pages.*;
 import utility.DateTimeUtility;
 import utility.ExcelOperations;
@@ -14,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+@Epic("Order Management with DDT")
+@Feature("Verify complete order flow from selecting restaurant to placing order and verifying order summary using Data Driven Testing")
 public class TC3_CompleteOrderFlow_DDT extends TestBase{
 
     @DataProvider(name = "testData")
@@ -27,6 +32,7 @@ public class TC3_CompleteOrderFlow_DDT extends TestBase{
         return objData;
     }
 
+    @Story("TCP-003")
     @Test(dataProvider = "testData" )
     public void verifyPlaceOrder(Map<String, String> data)  {
         FindFoodPage findFoodPage = new FindFoodPage();

@@ -14,8 +14,8 @@ public class TestBase {
 
     @BeforeMethod
     public void setup() {
-        //driver = BrowserActions.start(configProperties.getValue("URL"));
-        BrowserActions.start(configProperties.getValue("URL"));
+
+        BrowserActions.start(configProperties.getValue(BrowserActions.getEnv()+".URL"));
         LoginPage loginPage = new LoginPage();
         loginPage.doLogin();
     }

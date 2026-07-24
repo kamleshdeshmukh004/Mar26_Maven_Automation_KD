@@ -1,5 +1,8 @@
 package testScripts;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Story;
 import pages.*;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -8,9 +11,12 @@ import org.testng.asserts.SoftAssert;
 import java.util.ArrayList;
 import java.util.List;
 
+@Epic("Order Management")
+@Feature("Verify complete order flow from selecting restaurant to placing order and verifying order summary")
 public class TC2_TrackOrderFlow extends TestBase {
 
 
+    @Story("TCP-002")
     @Test
     public void verifyTrackOrderFlow() throws InterruptedException {
 

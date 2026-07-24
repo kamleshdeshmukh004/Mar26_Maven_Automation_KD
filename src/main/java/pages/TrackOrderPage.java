@@ -1,5 +1,7 @@
 package pages;
 
+import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 
 import java.util.ArrayList;
@@ -20,6 +22,7 @@ public class TrackOrderPage extends CommonPage {
         waitForElementVisibility(By.xpath(ORDER_NUMBER_HEADER));
     }
 
+    @Step("Get order details from Track Order page")
     public List<String> getOrderDetails() {
         List<String> orderDetailList = new ArrayList<>();
         orderDetailList.add(getTextFromElement(By.xpath(ORDER_NUMBER)));
@@ -29,11 +32,14 @@ public class TrackOrderPage extends CommonPage {
         return orderDetailList;
     }
 
+    @Step("Switch to Track Order window")
     public void switchToTrackOrderWindow() {
         waitUntilWindowsCount(2);
         switchToWindowByTitle(ORDER_TRACK_SUMMARY_PAGE_TITLE);
 
-        System.out.println("----------After Tab Switch, title of the page is : " + getPageTitle());
+        Allure.step("Switched to Track Order window with title: " + getPageTitle());
+
+        //System.out.println("----------After Tab Switch, title of the page is : " + getPageTitle());
 //        for(String id : allWindowHandleIds){
 //            if(!id.equals(mainWindowHandleId)){
 //                driver.switchTo().window(id);
