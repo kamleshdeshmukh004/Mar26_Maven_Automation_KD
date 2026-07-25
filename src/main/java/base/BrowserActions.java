@@ -3,6 +3,8 @@ package base;
 
 import constant.FilePaths;
 import customexception.BrowserInvalidException;
+import io.qameta.allure.Allure;
+import io.qameta.allure.Attachment;
 import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -36,7 +38,8 @@ public abstract class BrowserActions {
 
 
     public static WebDriver start(String browser, String url) {
-        System.out.println("STEP - Launch browser & hit url");
+        //System.out.println("STEP - Launch browser & hit url");
+        Allure.step("Launch browser & hit url");
         switch (browser.toUpperCase()) {
             case "CHROME":
                 driver = new ChromeDriver();
@@ -88,6 +91,12 @@ public abstract class BrowserActions {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Attachment(value = "{0}", type="image/png")
+    public static byte[] takeScreenshotForAllure(String methodName){
+        TakesScreenshot takesScreenshot = (TakesScreenshot) driver;
+        return takesScreenshot.getScreenshotAs(OutputType.BYTES);
     }
 
     protected WebDriver getDriver() {

@@ -21,36 +21,36 @@ public class LoginPage extends CommonPage {
     @Step("Login to application")
     public void doLogin() {
 //      driver.findElement(By.xpath(STUDENT_ID_INPUT)).sendKeys(configProperties.getValue("STUDENTID"));
-        Allure.step("STEP - Enter Student id as "+configProperties.getValue(BrowserActions.getEnv()+".STUDENTID"));
+        Allure.step("Enter Student id as "+configProperties.getValue(BrowserActions.getEnv()+".STUDENTID"));
         setTextOnElement(By.xpath(STUDENT_ID_INPUT), configProperties.getValue(BrowserActions.getEnv()+".STUDENTID"));
 
-
-        System.out.println("STEP - Enter Access code");
-        //     driver.findElement(By.xpath(ACCESS_CODE_INPUT)).sendKeys(configProperties.getValue("ACCESSCODE"));
+        //driver.findElement(By.xpath(ACCESS_CODE_INPUT)).sendKeys(configProperties.getValue("ACCESSCODE"));
+        Allure.step("Enter Access code as "+configProperties.getValue(BrowserActions.getEnv()+".ACCESSCODE"));
         setTextOnElement(By.xpath(ACCESS_CODE_INPUT), configProperties.getValue(BrowserActions.getEnv()+".ACCESSCODE"));
 
-        System.out.println("STEP - Click on continue button");
 //      driver.findElement(By.xpath(CONTINUE_BUTTON)).click();
+        Allure.step("Click on Continue button");
         clickOnElement(By.xpath(CONTINUE_BUTTON));
 
-        System.out.println("STEP - Click on Sign In Food link");
 //      WebElement signInFoodElement  = wait.until(ExpectedConditions.elementToBeClickable(By.xpath(SIGN_IN_FOOD_LINK)));
 //      signInFoodElement.click();
+        Allure.step("Click on Sign In Food link");
         clickOnElement(By.xpath(SIGN_IN_FOOD_LINK));
 
-//        System.out.println("STEP - Click on AutoFill & SignIn as customer");
+//        Allure.step("STEP - Click on AutoFill & SignIn as customer");
 //        driver.findElement(By.xpath("//button[@data-email='user@technocredits.com']")).click();
 
-        System.out.println("STEP - Enter email");
 //      driver.findElement(By.xpath(EMAIL_INPUT)).sendKeys(configProperties.getValue("USEREMAIL"));
+        Allure.step("Enter Email as "+configProperties.getValue(BrowserActions.getEnv()+".USEREMAIL"));
         setTextOnElement(By.xpath(EMAIL_INPUT), configProperties.getValue(BrowserActions.getEnv()+".USEREMAIL"));
 
-        System.out.println("STEP - Enter password");
+
 //      driver.findElement(By.xpath(PASSWORD_INPUT)).sendKeys(configProperties.getValue("PASSWORD"));
+        Allure.step("Enter Password as "+configProperties.getValue(BrowserActions.getEnv()+".PASSWORD"));
         setTextOnElement(By.xpath(PASSWORD_INPUT), configProperties.getValue(BrowserActions.getEnv()+".PASSWORD"));
 
-        System.out.println("STEP - click on login button");
-        //     driver.findElement(By.xpath(LOGIN_BUTTON)).click();
+        //driver.findElement(By.xpath(LOGIN_BUTTON)).click();
+        Allure.step("STEP - click on login button");
         clickOnElement(By.xpath(LOGIN_BUTTON));
     }
 }

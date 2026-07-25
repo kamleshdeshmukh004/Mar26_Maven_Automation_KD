@@ -25,7 +25,8 @@ public class TestBase {
         String methodName = result.getMethod().getMethodName();
         if (result.getStatus() == ITestResult.FAILURE) {
             System.out.println("Test case failed!");
-            BrowserActions.takeScreenshot(methodName);
+            BrowserActions.takeScreenshotForAllure(methodName);
+            BrowserActions.takeScreenshot(methodName+ "_failed_method");
         }
         BrowserActions.quitBrowser();
     }
