@@ -24,9 +24,9 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 
 public abstract class BrowserActions {
-    private static WebDriver driver = null;
-    private static WebDriverWait wait;
-    private static Actions actions;
+    private static  ThreadLocal<WebDriver> driverThreadLocal = new ThreadLocal<>();
+    private static ThreadLocal<WebDriverWait> waitThreadLocal = new ThreadLocal<>();
+    private static ThreadLocal<Actions> actionsThreadLocal = new ThreadLocal<>();
 
     public static WebDriver start() {
         return start("CHROME", "http://automationbykrishna.com");
@@ -42,32 +42,34 @@ public abstract class BrowserActions {
         Allure.step("Launch browser & hit url");
         switch (browser.toUpperCase()) {
             case "CHROME":
-                driver = new ChromeDriver();
+                driverThreadLocal.set(new ChromeDriver());
                 break;
 
             case "EDGE":
-                driver = new EdgeDriver();
+                driverThreadLocal.set(new EdgeDriver());
                 break;
 
             case "FIREFOX":
-                driver = new FirefoxDriver();
+                driverThreadLocal.set(new FirefoxDriver());
                 break;
 
             default:
                 throw new BrowserInvalidException("Given browser not supported");
         }
 
-        driver.get(url);
-        driver.manage().window().maximize();
-        driver.manage().deleteAllCookies();
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        actions = new Actions(driver);
-        //driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        return driver;
+
+        driverThreadLocal.get().manage().window().maximize();
+        driverThreadLocal.get().manage().deleteAllCookies();
+
+        driverThreadLocal.get().get(url);  //Open the application
+        waitThreadLocal.set(new WebDriverWait(driverThreadLocal.get(), Duration.ofSeconds(10)));
+        actionsThreadLocal.set(new Actions(driverThreadLocal.get()));
+        //driverThreadLocal.get().manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        return driverThreadLocal.get();
     }
 
     public static void quitBrowser() {
-        driver.quit();
+        driverThreadLocal.get().quit();
     }
 
     public static String getBrowserName() {
@@ -84,7 +86,7 @@ public abstract class BrowserActions {
     }
 
     public static void takeScreenshot(String methodName) {
-        TakesScreenshot takesScreenshot = (TakesScreenshot) driver;
+        TakesScreenshot takesScreenshot = (TakesScreenshot) driverThreadLocal.get();
         File srcFile = takesScreenshot.getScreenshotAs(OutputType.FILE);
         try {
             FileUtils.copyFile(srcFile, new File(String.format(FilePaths.FAILED_TESTCASE_SCREENSHOT_PATH, methodName)));
@@ -95,56 +97,55 @@ public abstract class BrowserActions {
 
     @Attachment(value = "{0}", type="image/png")
     public static byte[] takeScreenshotForAllure(String methodName){
-        TakesScreenshot takesScreenshot = (TakesScreenshot) driver;
+        TakesScreenshot takesScreenshot = (TakesScreenshot) driverThreadLocal.get();
         return takesScreenshot.getScreenshotAs(OutputType.BYTES);
     }
 
     protected WebDriver getDriver() {
-        return driver;
+        return driverThreadLocal.get();
     }
 
-    protected Actions getActions() {
-        return actions;
-    }
+//    protected actionsThreadLocal getActions() {
+//        return actionsThreadLocal.get();
+//    }
 
     protected void mouseHoverAndClick(WebElement mouseHoverElement, WebElement clickElement) {
-        actions.moveToElement(mouseHoverElement).click(clickElement).clickAndHold(clickElement).perform();
+        actionsThreadLocal.get().moveToElement(mouseHoverElement).click(clickElement).clickAndHold(clickElement).perform();
     }
 
     protected WebElement waitForElementVisibility(By by) {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(by));
+        return waitThreadLocal.get().until(ExpectedConditions.visibilityOfElementLocated(by));
     }
 
     protected WebElement waitForElementVisibility(WebElement element) {
-        return wait.until(ExpectedConditions.visibilityOf(element));
+        return waitThreadLocal.get().until(ExpectedConditions.visibilityOf(element));
     }
 
     protected WebElement waitForElementVisibility(By by, boolean shouldWait) {
         if (shouldWait)
-            return wait.until(ExpectedConditions.visibilityOfElementLocated(by));
+            return waitThreadLocal.get().until(ExpectedConditions.visibilityOfElementLocated(by));
         else
-            return driver.findElement(by);
-
+            return driverThreadLocal.get().findElement(by);
     }
 
     protected WebElement waitForElementToBeCLickable(By by) {
-        return wait.until(ExpectedConditions.elementToBeClickable(by));
+        return waitThreadLocal.get().until(ExpectedConditions.elementToBeClickable(by));
     }
 
     protected WebElement waitForElementToBeCLickable(WebElement element) {
-        return wait.until(ExpectedConditions.elementToBeClickable(element));
+        return waitThreadLocal.get().until(ExpectedConditions.elementToBeClickable(element));
     }
 
     protected List<WebElement> waitForAllElementVisibility(By by) {
-        return wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(by));
+        return waitThreadLocal.get().until(ExpectedConditions.visibilityOfAllElementsLocatedBy(by));
     }
 
     protected void waitForElementTOBe(By by, int num) {
-        wait.until(ExpectedConditions.numberOfElementsToBe(by, num));
+        waitThreadLocal.get().until(ExpectedConditions.numberOfElementsToBe(by, num));
     }
 
     protected void waitForElementTOBeMoreThan(By by, int num) {
-        wait.until(ExpectedConditions.numberOfElementsToBeMoreThan(by, num));
+        waitThreadLocal.get().until(ExpectedConditions.numberOfElementsToBeMoreThan(by, num));
     }
 
     protected void setTextOnElement(WebElement element, String text) {
@@ -187,9 +188,27 @@ public abstract class BrowserActions {
         return getAllElements(by).size();
     }
 
-    protected void selectDropdownValueByVisibleText(By by, String dropDownVisibleText) {
-        Select locationSelect = new Select(waitForElementToBeCLickable(by));
-        locationSelect.selectByVisibleText(dropDownVisibleText);
+    protected void selectAutoCompleteValue(By inputLocator, By suggestionLocator, String value) {
+
+        WebElement input = waitForElementToBeCLickable(inputLocator);
+
+        input.click();
+        input.clear();
+        input.sendKeys(value);
+
+        waitForElementVisibility(suggestionLocator);
+
+        List<WebElement> suggestions = getDriver().findElements(suggestionLocator);
+
+        for (WebElement suggestion : suggestions) {
+
+            if (suggestion.getText().trim().equalsIgnoreCase(value)) {
+                suggestion.click();
+                return;
+            }
+        }
+
+        throw new NoSuchElementException("Suggestion not found : " + value);
     }
 
     protected boolean isElementDisplayed(By by) {
@@ -205,7 +224,7 @@ public abstract class BrowserActions {
             if (shouldWait) {
                 return waitForElementVisibility(by).isDisplayed();
             } else {
-                return driver.findElement(by).isDisplayed();
+                return driverThreadLocal.get().findElement(by).isDisplayed();
             }
         } catch (TimeoutException | NoSuchElementException e) {
             return false;
@@ -219,15 +238,15 @@ public abstract class BrowserActions {
 
     protected void waitUntilWindowsCount(int windowsCount) {
 
-        wait.until(ExpectedConditions.numberOfWindowsToBe(windowsCount));
+        waitThreadLocal.get().until(ExpectedConditions.numberOfWindowsToBe(windowsCount));
     }
 
     protected void switchToWindowByTitle(String windowTitle) {
-        Set<String> allWindowHandleIds = driver.getWindowHandles();
+        Set<String> allWindowHandleIds = driverThreadLocal.get().getWindowHandles();
 
         for (String id : allWindowHandleIds) {
-            driver.switchTo().window(id);
-            String currentTitle = driver.getTitle();
+            driverThreadLocal.get().switchTo().window(id);
+            String currentTitle = driverThreadLocal.get().getTitle();
             if (currentTitle.equals(windowTitle)) {
                 break;
             }
@@ -235,7 +254,7 @@ public abstract class BrowserActions {
     }
 
     protected String getPageTitle() {
-        return driver.getTitle();
+        return driverThreadLocal.get().getTitle();
     }
 
     protected String getAttributeOfElement(By by, String attributeName) {
@@ -243,7 +262,7 @@ public abstract class BrowserActions {
     }
 
     protected void waitForAttributeContains(By by, String attribute, String value) {
-        wait.until(ExpectedConditions.attributeContains(by, attribute, value));
+        waitThreadLocal.get().until(ExpectedConditions.attributeContains(by, attribute, value));
     }
 
 }

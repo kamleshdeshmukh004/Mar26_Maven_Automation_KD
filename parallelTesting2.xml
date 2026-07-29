@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="DDT Using Parallel Testing" parallel="methods"  data-provider-thread-count="2">
+    <test verbose="2" preserve-order="true"
+          name="TC3_CompleteOrderFlow_DDT.java">
+        <classes>
+            <class name="testScripts.TC3_CompleteOrderFlow_DDT"/>
+        </classes>
+    </test>
+</suite>
+
+
+<!-- DDT using Parallel Testing: In this XML file, we have defined a TestNG suite named "DDT Using Parallel Testing".
+The suite is configured to run tests in parallel at the method level, with a maximum of 2 threads. The test named "TC3_CompleteOrderFlow_DDT.java" is specified to run the class "testScripts.TC3_CompleteOrderFlow_DDT". The verbose level is set to 2 for detailed logging, and the order of test execution is preserved.
+This setup allows for efficient execution of data-driven tests in parallel, improving test execution time. -->

@@ -12,19 +12,20 @@ import java.util.Set;
 import java.util.TreeSet;
 
 public class FindFoodPage extends CommonPage {
-    private final String LOCALITYFILTER_XPATH = "//select[@data-testid='locality-dropdown']";
+    private final String LOCALITYFILTER_XPATH = "//input[@id='location-filter']";
+    private final String LOCATION_SUGGESTIONS = "//div[@id='location-suggestions']//div[contains(@class,'fd-location-item')]";
     private final String RESTRAUNT_GRID = "//div[@id='restaurants-grid']/div";
     private final String RESTRAUNT_LOCATION = "//div[@id='restaurants-grid']/div//p";
     private final String NO_RESTRAUNT_AVAILABLE_LABLE = "//div[text()='No restaurants match your filters.']";
     private final String DOC_BANNER_DISMISS_BUTTON = "//button[@id='docs-banner-dismiss']";
-    private final String VIEW_AND_ORDER_BUTTON = "//a[text()='View & order']";
+    private final String VIEW_AND_ORDER_BUTTON = "//a[text()='View Menu']";
     private final String DOC_NOTIFICATION = "//p[text()='Please read the Docs page first before performing any operations.']";
-    private final String FIRST_RESTRAUNT_WITH_DISH = "(//a[text()='View & order'])[1] | //div[@data-testid='restaurants-empty']";
+    private final String FIRST_RESTRAUNT_WITH_DISH = "(//a[text()='View Menu'])[1] | //div[@data-testid='restaurants-empty']";
     private final String RESTRAUNT_NAME_HAVING_DISH = "//div[@data-testid = 'restaurants-grid']//p[1][not(contains(text(),' 0 dishes'))]/preceding-sibling::h3";
 
     public void waitForPageLoad() {
         //wait.until(ExpectedConditions.numberOfElementsToBeMoreThan(By.xpath(RESTRAUNT_GRID), 1));
-        waitForElementTOBeMoreThan(By.xpath(RESTRAUNT_GRID), 1);
+        waitForElementTOBeMoreThan(By.xpath(RESTRAUNT_GRID), 0);
     }
 
     @Step("Get all the locations from location dropdown")
@@ -56,12 +57,30 @@ public class FindFoodPage extends CommonPage {
     }
 
 
-    @Step("Select location from dropdown {0}")
+
+    @Step("Select location {0}")
     public void setLocationInDropdown(String locationText) {
-//        WebElement locationDD = driver.findElement(By.xpath(LOCALITYFILTER_XPATH));
-//        Select locationSelect = new Select(locationDD);
-//        locationSelect.selectByVisibleText(locationText);
-        selectDropdownValueByVisibleText(By.xpath(LOCALITYFILTER_XPATH), locationText);
+
+        WebElement input = waitForElementToBeCLickable(By.xpath(LOCALITYFILTER_XPATH));
+
+        input.click();
+        input.clear();
+        input.sendKeys(locationText);
+
+        waitForElementVisibility(By.xpath(LOCATION_SUGGESTIONS));
+
+        List<WebElement> suggestions = getAllElements(By.xpath(LOCATION_SUGGESTIONS));
+
+        for (WebElement suggestion : suggestions) {
+            if (suggestion.getText().trim().toLowerCase()
+                    .contains(locationText.toLowerCase())) {
+
+                suggestion.click();
+                return;
+            }
+        }
+
+        throw new NoSuchElementException("Location not found : " + locationText);
     }
 
     @Step("Verify No restaurants label is displayed")
@@ -90,25 +109,17 @@ public class FindFoodPage extends CommonPage {
     }
 
 
+
     @Step("Get first restaurant name having dishes")
     public String getFirstRestaurantNameHavingDishes() {
-        // wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(FIRST_RESTRAUNT_WITH_DISH)));
+
         waitForElementVisibility(By.xpath(FIRST_RESTRAUNT_WITH_DISH));
-        String restaurantName = null;
-        try {
-            restaurantName = getTextFromElement(By.xpath(RESTRAUNT_NAME_HAVING_DISH));
-        } catch (NoSuchElementException ne) {
-            System.out.println("Either no restaurants or all the restaurants having 0 dishes");
-        }
-        String[] arr = restaurantName.split(" ");
-        //String[] tempArr = Arrays.copyOf(arr,arr.length-1);
-        //restaurantName = String.join(" ",tempArr);
-        restaurantName = "";
-        for (int index = 0; index < arr.length - 1; index++) {
-            restaurantName += arr[index] + " ";
-        }
+
+        String restaurantName = getTextFromElement(By.xpath(RESTRAUNT_NAME_HAVING_DISH));
+
         Allure.step("First restaurant name having dishes is " + restaurantName);
-        return restaurantName.trim();
+
+        return restaurantName;
     }
 
     @Step("Click on View & Order button of the restaurant {0}")

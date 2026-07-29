@@ -21,7 +21,8 @@ import java.util.Map;
 @Feature("Verify complete order flow from selecting restaurant to placing order and verifying order summary using Data Driven Testing")
 public class TC3_CompleteOrderFlow_DDT extends TestBase{
 
-    @DataProvider(name = "testData")
+
+    @DataProvider(name = "testData", parallel = true)
     public Object[][] getData() throws IOException {
         List<Map<String, String>> data = ExcelOperations.readExcel(FilePaths.EXCEL_FILE_PATH, "Sheet1");
         Object objData[][] = new Object[data.size()][1];

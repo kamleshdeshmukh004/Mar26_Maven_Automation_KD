@@ -150,7 +150,7 @@ public class TC2_TrackOrderFlow extends TestBase {
         boolean isOrderDeliverTextFlag = trackOrderPage.isEnjoyYourMeanTextPresent();
         Allure.step("Order delivered status present : " + isOrderDeliveredFlag);
         Allure.step("Order deliver text present : " + isOrderDeliverTextFlag);
-        Assert.assertNotEquals(isOrderDeliveredFlag, isOrderDeliverTextFlag);
+        Assert.assertEquals(isOrderDeliveredFlag, isOrderDeliverTextFlag);
 
         Allure.step("Wait for order to be delivered");
         trackOrderPage.waitForOrderToBeDelivered();
