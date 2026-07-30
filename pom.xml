@@ -70,6 +70,7 @@
                     <systemPropertyVariables>
                         <environment>${env}</environment>
                         <browser>${browserName}</browser>
+                        <headless>${headless}</headless>
                     </systemPropertyVariables>
                 </configuration>
                 <dependencies>

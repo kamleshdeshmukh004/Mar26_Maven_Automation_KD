@@ -1,2 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd"><suite name="All Test Suite"><test verbose="2" preserve-order="true" name="D:/March6/ide/Mar26_Maven_Automation/src/test/java/testScripts/TC1_CompleteOrderFlow.java"><classes><class name="testScripts.TC1_CompleteOrderFlow"><methods><include name="verifyOrderFlow"/></methods></class></classes></test><test verbose="2" preserve-order="true" name="D:/March6/ide/Mar26_Maven_Automation/src/test/java/testScripts/TC2_TrackOrderFlow.java"><classes><class name="testScripts.TC2_TrackOrderFlow"><methods><include name="verifyTrackOrderFlow"/></methods></class></classes></test><test verbose="2" preserve-order="true" name="D:/March6/ide/Mar26_Maven_Automation/src/test/java/testScripts/TC3_CompleteOrderFlow_DDT.java"><classes><class name="testScripts.TC3_CompleteOrderFlow_DDT"><methods><include name="verifyPlaceOrder"/></methods></class></classes></test></suite>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="All Test Suite">
+    <test verbose="2" preserve-order="true"
+          name="D:/March6/ide/Mar26_Maven_Automation/src/test/java/testScripts/TC1_CompleteOrderFlow.java">
+        <classes>
+            <class name="testScripts.TC1_CompleteOrderFlow">
+                <methods>
+                    <include name="verifyOrderFlow"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+    <test verbose="2" preserve-order="true"
+          name="D:/March6/ide/Mar26_Maven_Automation/src/test/java/testScripts/TC2_TrackOrderFlow.java">
+        <classes>
+            <class name="testScripts.TC2_TrackOrderFlow">
+                <methods>
+                    <include name="verifyTrackOrderFlow"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+    <test verbose="2" preserve-order="true"
+          name="D:/March6/ide/Mar26_Maven_Automation/src/test/java/testScripts/TC3_CompleteOrderFlow_DDT.java">
+        <classes>
+            <class name="testScripts.TC3_CompleteOrderFlow_DDT">
+                <methods>
+                    <include name="verifyPlaceOrder"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+</suite>

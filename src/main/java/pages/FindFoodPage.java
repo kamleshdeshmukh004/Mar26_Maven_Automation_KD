@@ -21,7 +21,7 @@ public class FindFoodPage extends CommonPage {
     private final String VIEW_AND_ORDER_BUTTON = "//a[text()='View Menu']";
     private final String DOC_NOTIFICATION = "//p[text()='Please read the Docs page first before performing any operations.']";
     private final String FIRST_RESTRAUNT_WITH_DISH = "(//a[text()='View Menu'])[1] | //div[@data-testid='restaurants-empty']";
-    private final String RESTRAUNT_NAME_HAVING_DISH = "//div[@data-testid = 'restaurants-grid']//p[1][not(contains(text(),' 0 dishes'))]/preceding-sibling::h3";
+    private final String RESTRAUNT_NAME_HAVING_DISH = "//div[@id='restaurants-grid']//h3";
 
     public void waitForPageLoad() {
         //wait.until(ExpectedConditions.numberOfElementsToBeMoreThan(By.xpath(RESTRAUNT_GRID), 1));

@@ -1,6 +1,9 @@
 package base;
 
-
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.edge.EdgeOptions;
+import utility.PropertyOperations;
 import constant.FilePaths;
 import customexception.BrowserInvalidException;
 import io.qameta.allure.Allure;
@@ -24,7 +27,7 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 
 public abstract class BrowserActions {
-    private static  ThreadLocal<WebDriver> driverThreadLocal = new ThreadLocal<>();
+    private static ThreadLocal<WebDriver> driverThreadLocal = new ThreadLocal<>();
     private static ThreadLocal<WebDriverWait> waitThreadLocal = new ThreadLocal<>();
     private static ThreadLocal<Actions> actionsThreadLocal = new ThreadLocal<>();
 
@@ -38,33 +41,46 @@ public abstract class BrowserActions {
 
 
     public static WebDriver start(String browser, String url) {
-        //System.out.println("STEP - Launch browser & hit url");
         Allure.step("Launch browser & hit url");
+        // headless: System property overrides config file
+        String headlessProp = System.getProperty("headless");
+        boolean headless;
+        if (headlessProp != null) {
+            headless = Boolean.parseBoolean(headlessProp);
+        } else {
+            PropertyOperations propOps = new PropertyOperations(FilePaths.CONFIG_FILE_PATH);
+            String cfg = propOps.getValue("headless");
+            headless = cfg == null ? false : Boolean.parseBoolean(cfg);
+        }
         switch (browser.toUpperCase()) {
-            case "CHROME":
-                driverThreadLocal.set(new ChromeDriver());
+            case "CHROME": {
+                ChromeOptions options = new ChromeOptions();
+                if (headless) options.addArguments("--headless=new", "--window-size=1920,1080", "--disable-gpu");
+                driverThreadLocal.set(new ChromeDriver(options));
                 break;
-
-            case "EDGE":
-                driverThreadLocal.set(new EdgeDriver());
+            }
+            case "EDGE": {
+                EdgeOptions options = new EdgeOptions();
+                if (headless) options.addArguments("--headless=new", "--window-size=1920,1080");
+                driverThreadLocal.set(new EdgeDriver(options));
                 break;
-
-            case "FIREFOX":
-                driverThreadLocal.set(new FirefoxDriver());
+            }
+            case "FIREFOX": {
+                FirefoxOptions options = new FirefoxOptions();
+                if (headless) {
+                    options.addArguments("-headless");
+                }
+                driverThreadLocal.set(new FirefoxDriver(options));
                 break;
-
+            }
             default:
                 throw new BrowserInvalidException("Given browser not supported");
         }
-
-
         driverThreadLocal.get().manage().window().maximize();
         driverThreadLocal.get().manage().deleteAllCookies();
-
-        driverThreadLocal.get().get(url);  //Open the application
+        driverThreadLocal.get().get(url);
         waitThreadLocal.set(new WebDriverWait(driverThreadLocal.get(), Duration.ofSeconds(10)));
         actionsThreadLocal.set(new Actions(driverThreadLocal.get()));
-        //driverThreadLocal.get().manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
         return driverThreadLocal.get();
     }
 
@@ -85,6 +101,12 @@ public abstract class BrowserActions {
         return env.toUpperCase();
     }
 
+    public static String getExecutionMode() {
+        String executionMode = System.getProperty("executionMode");
+        executionMode = executionMode == null ? "" : executionMode;   //to handle when the execution mode
+        return executionMode.toUpperCase();
+    }
+
     public static void takeScreenshot(String methodName) {
         TakesScreenshot takesScreenshot = (TakesScreenshot) driverThreadLocal.get();
         File srcFile = takesScreenshot.getScreenshotAs(OutputType.FILE);
@@ -95,8 +117,8 @@ public abstract class BrowserActions {
         }
     }
 
-    @Attachment(value = "{0}", type="image/png")
-    public static byte[] takeScreenshotForAllure(String methodName){
+    @Attachment(value = "{0}", type = "image/png")
+    public static byte[] takeScreenshotForAllure(String methodName) {
         TakesScreenshot takesScreenshot = (TakesScreenshot) driverThreadLocal.get();
         return takesScreenshot.getScreenshotAs(OutputType.BYTES);
     }
